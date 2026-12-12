@@ -1,0 +1,25 @@
+# Proposed protocol v1 — team review required
+
+This is a design proposal, not an audited or implemented protocol. Agree on it before coding; document changes together. Use Python cryptography for all primitives. Relay remains unchanged.
+
+## Identity (Task 1)
+Ed25519 signing key per username, persisted locally in keys/ (private file mode 0600 where supported). Use safe filenames (e.g. hash of username), separate known-peer stores per local user, atomic writes. Never store session secrets. Verify signatures before TOFU pinning. Reject key changes rather than silently replacing keys. Fingerprint = SHA-256 of raw 32-byte public key, hex. First-contact MITM remains possible without out-of-band fingerprint verification. Provide documented offline identity reset for demonstration; never commit keys.
+
+## Wire format (all tasks)
+Send `MSG <peer> E2EE1 <base64 canonical JSON>`; receive via `FROM <peer> ...`. wire.py defines canonical JSON and base64. Treat relay names as untrusted routing labels: check signed/authenticated identities against expected local/remote names. All packets have `type`, `from`, `to`, `sid` fields. sid is base64 of 32 fresh random bytes from initiator. Reject malformed fields, wrong lengths, unknown types, unexpected states and wrong identities; do not crash. No plaintext fallback. Cap full outgoing line below 64 KB.
+
+## Handshake (Task 2)
+Four messages, all fields public except local private keys and derived secrets. I = initiator, R = responder. `id` and `eph` are base64 raw 32-byte Ed25519 and X25519 public keys, `sig` base64 64-byte signature.
+
+1. HELLO I→R: common fields plus id, eph; sign canonical unsigned HELLO prefixed by b'E2EE1 HELLO:'. Verify signature before accepting or pinning I. Store pending state, generate fresh R ephemeral key.
+2. REPLY R→I: common fields plus id, eph; signature over b'E2EE1 REPLY:' + canonical({'hello': unsigned HELLO, 'reply': unsigned REPLY}). I verifies, checks expected peer and TOFU. Define T = canonical({'hello': unsigned HELLO, 'reply': unsigned REPLY}).
+3. FINISH I→R: common fields plus sig and confirm. Signature over b'E2EE1 FINISH:' + T. R verifies using pinned I identity, checks confirmation below, then establishes channel and sends ACK.
+4. ACK R→I: common fields plus confirm. I verifies confirmation and establishes channel. No chat before local confirmation; responder sends ACK before chat.
+
+Derive 128 bytes with HKDF-SHA256 from X25519 exchange, salt SHA256(T), info b'E2EE1 session keys'. Split into 32-byte I→R AES key, R→I AES key, I confirmation key, R confirmation key, in that order. FINISH confirm = base64 HMAC-SHA256(I confirmation key, b'E2EE1 FINISH:' + T); ACK confirm = base64 HMAC-SHA256(R confirmation key, b'E2EE1 ACK:' + T). Use library verification, not ordinary equality. Check all header fields against pending transcript before verification. Reject invalid/all-zero exchange. SessionKeys maps directional keys to local send/recv. Drop ephemeral, shared and confirmation secrets when done (Python cannot guarantee memory zeroization). Do not log secrets. Pending sessions expire (e.g. 60s), reject reused session IDs within process, reject unexpected/replayed handshake messages. For simultaneous HELLO, lexicographically smaller username remains initiator; other cancels its outgoing pending state. Do not replace an active session without explicit close. Reset pending state on disconnect.
+
+## Messaging (Task 3)
+DATA header = {type:'DATA', from, to, sid, seq} with seq integer 0..2^96-1 (reject bool). Each direction starts at zero under its own key. Nonce = seq encoded as 12-byte unsigned big endian. AAD = canonical(header). AES-256-GCM encrypt canonical JSON {'kind':'CHAT' or 'CLOSE','text': plaintext}; append base64 ciphertext+tag as `ct` to header. No explicit nonce field needed. Increment send counter once encryption succeeds, never reuse a counter. Reject wrong session/peer, invalid tag, duplicate or older seq; update receive high-water mark ONLY after successful verification and payload validation. Accept gaps, reject reordering of older messages; document this tradeoff. CLOSE is encrypted and authenticated, then drop session state; do not accept unauthenticated close. On disconnect discard all sessions. Never automatically retry plaintext. No per-message ratchet required.
+
+## Client integration ownership
+Task 3 owns all edits to client.py, calls Task 1/2 interfaces, stores channels per peer. Task 2 supplies handshake logic only. Use a shared threading.RLock for session/handshake state and socket writes; release before blocking on user input. REGISTER success initializes local identity; LIST/QUIT remain relay commands; /secure <peer> starts handshake; MSG <peer> <text> requires active channel; /close <peer> sends authenticated close then drops keys. Ignore INFO/USERLIST/ERROR as crypto packets; report errors without crashing. Keep normal relay protocol and do not send raw user input for unknown commands. No private keys in screenshots. Test on local ports first, then professor's unchanged relay if reachable.
