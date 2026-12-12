@@ -7,7 +7,7 @@ import os
 import tempfile
 from pathlib import Path
 
-#import the cryptographic library to generate and veridy keys.
+# import the cryptographic library to generate and veridy keys.
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 Ed25519PrivateKey,
 Ed25519PublicKey,
@@ -16,7 +16,7 @@ Ed25519PublicKey,
 
 from cryptography.hazmat.primitives import serialization
 
-#import the username validation function from the shared wire.py file.
+# Import the username validation function from the shared wire.py file.
 from wire import valid_username
 
 
@@ -87,8 +87,8 @@ class Identity:
             #if no private key exists, generate a new Ed25519 key.
             self.private_key = Ed25519PrivateKey.generate()
 
-            # convert the private key into raw bytes for local storage.
-            #the private key is not encrypted at rest.
+            # Convert the private key into raw bytes for local storage.
+            # The private key is not encrypted at rest.
             private_bytes = self.private_key.private_bytes(
                 encoding=serialization.Encoding.Raw,
                 format=serialization.PrivateFormat.Raw,
@@ -110,7 +110,7 @@ class Identity:
     # Step 2:retrieve the user's public key.
     def public_bytes(self) -> bytes:
 
-        # d the public key from the private key.
+        # Derive the public key from the private key.
         # Return the public key as 32 raw bytes.
         return self.private_key.public_key().public_bytes(
             encoding=serialization.Encoding.Raw,
