@@ -1,4 +1,4 @@
 Task ID,Task,Owner,Branch,Status,Progress (%),Target date,Tests,Paper,Evidence,Notes
-1,Identity and trust,Person 1,feature/identity,Not started,0,2026-12-12,Pending,Pending,Pending,
+1,Identity and trust,Person 1,feature/identity,Inprogress,90%,2026-12-12,Passed 5/5,Screenshots are avalible, PaperPending,
 2,Authenticated handshake,Person 2,feature/handshake,Not started,0,2026-12-12,Pending,Pending,Pending,
 3,Secure messaging and integration,Person 3,feature/messaging,Not started,0,2026-12-13,Pending,Pending,Pending,
