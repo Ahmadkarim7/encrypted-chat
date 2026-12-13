@@ -1,4 +1,4 @@
-# Secure Messaging and Message Protection
+# Secure Messaging and Message Protection by Ahmad Karim
 
 ## 1. Authenticated Encryption (AEAD)
 
