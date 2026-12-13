@@ -1,3 +1,5 @@
+# Identity - Christian 
+
 The first phase of our encrypted chat application focuses on establishing a permanent cryptographic identity for each user. For this implementation, we used Ed25519, an elliptic curve digital signature algorithm that allows users to sign data with a private key and verify signatures using the corresponding public key.
 
 When a user creates an identity, their private key is stored locally in the keys directory and reused when the application restarts. SHA-256 is used to generate safe filenames based on the usernames. Since usernames cannot prove someone’s identity, digital signatures allow users to verify with their signed private keys
@@ -8,6 +10,7 @@ We conducted five unit tests using pytest to verify identity persistence, key-ch
 
 https://private-user-images.githubusercontent.com/257873119/740527577-0f9785eb-f8af-492e-8e76-127deca78ee9.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTcyMDQxMjcsIm5iZiI6MTc5NzIwMzgyNywicGF0aCI6Ii8yNTc4NzMxMTkvNzQwNTI3NTc3LTBmOTc4NWViLWY4YWYtNDkyZS04ZTc2LTEyN2RlY2E3OGVlOS5wbmc_WC1BbXotQWxnb3JpdGhtPUFXUzQtSE1BQy1TSEEyNTYmWC1BbXotQ3JlZGVudGlhbD1BS0lBVkNPRFlMU0E1M1BRSzRaQSUyRjIwMjYxMjEzJTJGdXMtZWFzdC0xJTJGczMlMkZhd3M0X3JlcXVlc3QmWC1BbXotRGF0ZT0yMDI2MTIxM1QyMzE3MDdaJlgtQW16LUV4cGlyZXM9MzAwJlgtQW16LVNpZ25hdHVyZT04Y2FmNTg0OTI1MGIwYzJmZDNkZDI2MjI0NTI5MDJjNTE1YmZjYzRlMzJmZDNmZDU2MmViYjJmYjgzZGQ3NmNjJlgtQW16LVNpZ25lZEhlYWRlcnM9aG9zdCZyZXNwb25zZS1jb250ZW50LXR5cGU9aW1hZ2UlMkZwbmcifQ.IUDv0_Aq9rBDldq5H0g4uTeYRtiz9TMmA4y3wWxLBAE
 
+# Handshake - Johanna 
 
 The purpose of the handshake is to create an authenticated and shared session between two users, before they exchange the encrypted chat messages. Ed25519 is used for identity authentication and digital signatures, X25519 is used for ephemeral Diffie-Hellman key exchange, HKDF-SHA256  is used for deriving session keys, and HMAC-SHA256 is used for key confirmation. The implementation uses four stages: HELLO, REPLY, FINISH, and ACK. HELLO is initiator-to-responder, where the initiator sends to the responder identity information, ephemeral X25519 public key, session identifier and signature. REPLY is responder-to-initiator, where the responder sends its corresponding identity and ephemeral-key information together with a signature binding the response to the original HELLO. FINISH is initiator-to-responder again, where message authentication code is used by the initiator to confirm that it derived the expected session keys. Finally, ACK is responder-to-initator, where the responder confirms its key derivation so the handshake can establish the session on both sides. 
 
@@ -39,7 +42,7 @@ Alice                                    Bob
 
 
 
-# Secure Messaging and Message Protection by Ahmad Karim
+# Secure Messaging and Message Protection - Ahmad 
 
 ## 1. Authenticated Encryption (AEAD)
 
