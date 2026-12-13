@@ -16,6 +16,15 @@ Alice                                    Bob
              Secure session 
 
 
+<img width="1394" height="472" alt="image" src="https://github.com/user-attachments/assets/5deb3947-4acb-4f4b-825b-7eef1402b216" />
+
+
+
+
+
+
+
+
 
 
 
