@@ -665,3 +665,8 @@ class Handshake:
         with self._lock:
             self.pending.clear()
             self.active.clear()
+    def close_session(self, peer: str) -> None:
+        """Remove the active session and pending handshake for a peer."""
+        with self._lock:
+            self.active.pop(peer, None)
+            self.pending.pop(peer, None)
