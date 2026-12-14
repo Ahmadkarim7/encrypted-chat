@@ -184,7 +184,7 @@ Forward secrecy is at a session-level through ephemeral X25519 keys. Attackers s
 
 Other attacks that our system cannot handle include theft of private identity keys, malicious recipients saving or sharing decrypted messages, or denial-of-service attacks. 
 
-## References
+# References
 
 - NIST Special Publication 800-38D, Galois/Counter Mode (GCM): https://csrc.nist.gov/pubs/sp/800/38/d/final
 - RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA): https://www.rfc-editor.org/rfc/rfc8032
@@ -197,4 +197,9 @@ Other attacks that our system cannot handle include theft of private identity ke
 - Python Cryptography Library, Key Derivation Functions (HKDF): https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/
 -  Python Cryptography Library, Authenticated Encryption: https://cryptography.io/en/latest/hazmat/primitives/aead/
 
+# Contributions 
 
+Protocol Design - Ahmad 
+Code - Christian (Identity), Johanna (Handshake), Ahmad (Messages) 
+Paper - Christian (Identity), Johanna (Handshake, Security), Ahmad (Messages) 
+ReadMe - 
