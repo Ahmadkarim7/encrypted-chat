@@ -178,11 +178,11 @@ This demonstration is intended to show that users can end a secure conversation 
 
 Eve could defeat our system through a man-in-the-middle attack during the first connection. This is because the protocol uses Trust On First Use (TOFU). More specifically, if Alice and Bob have never communicated before (and neither has the other's public key stored), then Eve could intercept their initial HELLO and REPLY messages. Eve could substitute her own public keys while impersonating Alice to Bob and Bob to Alice, and neither user would have a previous key to make a comparison. So Eve could establish separate encrypted sessions with Alice and Bob, and potentially read and forward their messages. 
 
-Generally, Eve can control the relay server; she can observe, intercept, and otherwise modify network traffic; and she record encrypted traffic for future analysis. 
+Generally, Eve can control the relay server; she can observe, intercept, and otherwise modify network traffic; and she can record encrypted traffic for future analysis. 
 
-Forward secrecy is at a session-level through ephemeral X22519 keys. Attackers should not be able to access past messages, but compromise of an active session key could expose future messages to decryption. 
+Forward secrecy is at a session-level through ephemeral X25519 keys. Attackers should not be able to access past messages through compromise of a long-term identity key, but compromise of an active session key could expose that session as well as future messages to decryption. 
 
-Other attacks that our system cannot handle include theft of private identity keys or malicious recipients saving or sharing decrypted messages. 
+Other attacks that our system cannot handle include theft of private identity keys, malicious recipients saving or sharing decrypted messages, or denial-of-service attacks. 
 
 ## References
 
