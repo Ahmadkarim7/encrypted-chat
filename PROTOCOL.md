@@ -1,6 +1,4 @@
-# Proposed protocol v1 — team review required
-
-This is a design proposal, not an audited or implemented protocol. Agree on it before coding; document changes together. Use Python cryptography for all primitives. Relay remains unchanged.
+# Proposed protocol v1 — 
 
 ## Identity (Task 1)
 Ed25519 signing key per username, persisted locally in keys/ (private file mode 0600 where supported). Use safe filenames (e.g. hash of username), separate known-peer stores per local user, atomic writes. Never store session secrets. Verify signatures before TOFU pinning. Reject key changes rather than silently replacing keys. Fingerprint = SHA-256 of raw 32-byte public key, hex. First-contact MITM remains possible without out-of-band fingerprint verification. Provide documented offline identity reset for demonstration; never commit keys.
