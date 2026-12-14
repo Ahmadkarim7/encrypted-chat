@@ -12,7 +12,7 @@ https://private-user-images.githubusercontent.com/257873119/740527577-0f9785eb-f
 
 # Handshake - Johanna 
 
-The purpose of the handshake is to create an authenticated and shared session between two users, before they exchange the encrypted chat messages. Ed25519 is used for identity authentication and digital signatures, X25519 is used for ephemeral Diffie-Hellman key exchange, HKDF-SHA256  is used for deriving session keys, and HMAC-SHA256 is used for key confirmation. The implementation uses four stages: HELLO, REPLY, FINISH, and ACK. HELLO is initiator-to-responder, where the initiator sends to the responder identity information, ephemeral X25519 public key, session identifier and signature. REPLY is responder-to-initiator, where the responder sends its corresponding identity and ephemeral-key information together with a signature binding the response to the original HELLO. FINISH is initiator-to-responder again, where message authentication code is used by the initiator to confirm that it derived the expected session keys. Finally, ACK is responder-to-initator, where the responder confirms its key derivation so the handshake can establish the session on both sides. 
+The purpose of the handshake is to create an authenticated and shared session between two users, before they exchange the encrypted chat messages. Ed25519 is used for identity authentication and digital signatures, X25519 is used for ephemeral Diffie-Hellman key exchange, HKDF-SHA256  is used for deriving session keys, and HMAC-SHA256 is used for key confirmation. The implementation uses four stages: HELLO, REPLY, FINISH, and ACK. HELLO is initiator-to-responder, where the initiator sends to the responder identity information, ephemeral X25519 public key, session identifier and signature. REPLY is responder-to-initiator, where the responder sends its corresponding identity and ephemeral-key information together with a signature binding the response to the original HELLO. FINISH is initiator-to-responder again, where message authentication code is used by the initiator to confirm that it derived the expected session keys. Finally, ACK is responder-to-initator, where the responder confirms its key derivation so the handshake can establish the session on both sides. All 4 handshake messages are transmitted in plaintext. 
 
 The process of key derivation happens after the public ephemeral X25519 keys are exchanged. Both participants independently calculate the same shared secret using their own ephemeral private key and the ephemeral public key of the other participant. After, the shared secret is passed into HKDF-SHA256; HKDF derives 4 separate 32-byte keys: 1 encryption key for each communication direction and 1 key-confirmation key for each participant. The key separation used here ensures that messages sent in opposite directions use different encryption keys, and that message encryption remains separate from key-confirmation operation. 
 
@@ -27,20 +27,10 @@ Alice                                    Bob
 ←—---------REPLY—----------------- ID + ephemeral public key + Ed25519 signature 
 —-----------FINISH—-----------------> HMAC key confirmation + Ed25519 signature
 ←—----------ACK—------------------- HMAC key confirmation 
-             Secure session 
+             Secure session
 
 
 <img width="1394" height="472" alt="image" src="https://github.com/user-attachments/assets/5deb3947-4acb-4f4b-825b-7eef1402b216" />
-
-
-
-
-
-
-
-
-
-
 
 # Secure Messaging and Message Protection - Ahmad 
 
@@ -184,9 +174,27 @@ This demonstration is intended to show that users can end a secure conversation 
 
 ![Bob's session close and restart test](../screenshots/06-new-session-bob.png)
 
+# Security Analysis & Tradeoffs 
+
+Eve could defeat our system through a man-in-the-middle attack during the first connection. This is because the protocol uses Trust On First Use (TOFU). More specifically, if Alice and Bob have never communicated before (and neither has the other's public key stored), then Eve could intercept their initial HELLO and REPLY messages. Eve could substitute her own public keys while impersonating Alice to Bob and Bob to Alice, and neither user would have a previous key to make a comparison. So Eve could establish separate encrypted sessions with Alice and Bob, and potentially read and forward their messages. 
+
+Generally, Eve can control the relay server; she can observe, intercept, and otherwise modify network traffic; and she record encrypted traffic for future analysis. 
+
+Forward secrecy is at a session-level through ephemeral X22519 keys. Attackers should not be able to access past messages, but compromise of an active session key could expose future messages to decryption. 
+
+Other attacks that our system cannot handle include theft of private identity keys or malicious recipients saving or sharing decrypted messages. 
+
 ## References
 
-- Python Cryptography Library, Authenticated Encryption: https://cryptography.io/en/latest/hazmat/primitives/aead/
 - NIST Special Publication 800-38D, Galois/Counter Mode (GCM): https://csrc.nist.gov/pubs/sp/800/38/d/final
+- RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA): https://www.rfc-editor.org/rfc/rfc8032
+- RFC 7748, Elliptic Curves for Security (X25519): https://www.rfc-editor.org/rfc/rfc7748
+- RFC 5869, HMAC-based Extract-and-Expand Key Derivation Function (HKDF): https://www.rfc-editor.org/rfc/rfc5869
+- RFC 2104, HMAC: Keyed-Hashing for Message Authentication: https://www.rfc-editor.org/rfc/rfc2104
+- RFC 4251, The Secure Shell (SSH) Protocol Architecture (Trust On First Use): https://www.rfc-editor.org/rfc/rfc4251
+- Python Cryptography Library, Ed25519: https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/
+- Python Cryptography Library, X25519: https://cryptography.io/en/latest/hazmat/primitives/asymmetric/x25519/
+- Python Cryptography Library, Key Derivation Functions (HKDF): https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/
+-  Python Cryptography Library, Authenticated Encryption: https://cryptography.io/en/latest/hazmat/primitives/aead/
 
 
