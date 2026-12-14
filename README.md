@@ -1,7 +1,5 @@
 # Encrypted Chat — Cryptography Final Project
 
-**Due date:** December 14, 2026
-
 For our final project, we built a secure chat application in Python. Two users can communicate through a relay server without the server being able to read their private messages. We used the professor's original relay server and added cryptography to the client.
 
 ## Table of Contents
